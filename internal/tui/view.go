@@ -55,22 +55,31 @@ func (m *Model) View() string {
 	if bodyH < 1 {
 		bodyH = 1
 	}
-	var body string
-	switch {
-	case m.help:
-		body = m.helpView(contentW)
-	case m.confirming:
-		body = m.confirmView(contentW)
-	case m.deleting:
-		body = "  Deleting selected items, please wait..."
-	default:
-		body = m.bodyView(contentW, bodyH)
+	var body, headerBlock string
+	var hintLines []string
+	if m.picking {
+		headerBlock = m.pickerHeaderView(contentW)
+		body = m.pickerView(contentW, bodyH)
+		hintLines = m.pickerHintLines(contentW)
+	} else {
+		switch {
+		case m.help:
+			body = m.helpView(contentW)
+		case m.confirming:
+			body = m.confirmView(contentW)
+		case m.deleting:
+			body = "  Deleting selected items, please wait..."
+		default:
+			body = m.bodyView(contentW, bodyH)
+		}
+		headerBlock = m.headerView(contentW) + "\n" + m.tabBarView(contentW)
+		hintLines = m.hintLines(contentW)
 	}
-	lines := fitLines(m.headerView(contentW)+"\n"+m.tabBarView(contentW), contentW, 3)
+	lines := fitLines(headerBlock, contentW, 3)
 	lines = append(lines, fitLines(body, contentW, bodyH)...)
 	lines = append(lines, "", m.statusLine(contentW))
 	mainBox := mainBoxStyle.Width(innerW).Render(strings.Join(lines, "\n"))
-	hintBox := hintBoxStyle.Width(innerW).Render(strings.Join(m.hintLines(contentW), "\n"))
+	hintBox := hintBoxStyle.Width(innerW).Render(strings.Join(hintLines, "\n"))
 	return mainBox + "\n" + hintBox
 }
 
@@ -271,6 +280,9 @@ func (m *Model) confirmView(w int) string {
 
 // statusLine renders the status text shown at the bottom of the main panel.
 func (m *Model) statusLine(w int) string {
+	if m.picking {
+		return " " + dimStyle.Render(truncLine("Choose a directory: enter to open, s to scan", maxInt(w-2, 4)))
+	}
 	var text string
 	switch {
 	case m.status != "":

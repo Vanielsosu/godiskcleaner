@@ -16,6 +16,7 @@ Go terminal UI that finds **reclaimable disk space** — junk files, cache direc
 - Configurable minimum duplicate size
 - Color-coded deletion-risk level per item (green = low, yellow = medium, red = high)
 - Originating application/program shown for every file and cache directory
+- Interactive directory picker on startup when no path is given
 
 ## Requirements
 
@@ -48,15 +49,21 @@ go build -o godiskcleaner .
 
 ## Run
 
+Without arguments the app opens an interactive directory picker (starting at your
+home directory): `↑/↓` to move, `enter` to open a folder, `backspace`/`h` to go up,
+`s` to start scanning the folder shown.
+
 ```bash
-./godiskcleaner
-./godiskcleaner -path ~ -min-size 1048576
-./godiskcleaner /some/dir
+./godiskcleaner                      # directory picker
+./godiskcleaner -path ~/Downloads    # scan a folder directly
+./godiskcleaner /some/dir            # same, positional argument
+./godiskcleaner -pick -path ~/work   # force the picker, starting at ~/work
+./godiskcleaner -min-size 1048576 ~  # only consider duplicates >= 1 MiB
 ```
 
-By default the scan root is your home directory. `-path` sets it explicitly and a
-positional argument works too; `-min-size` is the minimum size (bytes) for a file
-to be considered as a duplicate candidate (default 4096).
+`-path` sets the scan root and skips the picker; `-pick` always shows the picker;
+`-min-size` is the minimum size (bytes) for a file to be considered as a duplicate
+candidate (default 4096).
 
 ## Keys
 
@@ -88,6 +95,24 @@ to be considered as a duplicate candidate (default 4096).
 - Cache directories removed bottom‑up
 - Failed deletions reported in status
 
+## Recommendations
+
+- Point the scan at concrete directories (`~/Downloads`, `~/.cache`, a project
+  folder) instead of your whole home directory; scanning `/` or `~` can take a
+  long time and surfaces files you probably should not touch.
+- Read the risk colours before deleting. `LOW` means "usually safe to regenerate",
+  not "a backup is unnecessary": caches belong to running applications.
+- `L` selects low-risk **files** only. Cache directories must be selected manually
+  and are deleted recursively only after a second confirmation.
+- Never delete other applications' config/state directories to free space; use the
+  application's own cache-clearing command where possible.
+- Deletions are permanent (no trash). Make a backup first if the folder contains
+  anything you cannot recreate.
+- Start with a higher `-min-size` (e.g. `1048576`) to cut duplicate noise, then
+  lower it once the results look sane.
+- Do not run the cleaner on a directory that is being actively written to
+  (package installs, builds, database files); results may be inconsistent.
+
 ## Risk levels
 
 Deletion risk is inferred from the item kind and its path:
@@ -114,3 +139,7 @@ go test ./...
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## Credits
+
+Vibecoded with DeepSeek API and gpt-oss-20b.

@@ -13,6 +13,9 @@ import (
 type progressTickMsg struct{}
 
 func (m *Model) Init() tea.Cmd {
+	if m.picking {
+		return m.pickerInit()
+	}
 	return tea.Batch(m.startScan(), m.tickCmd())
 }
 
@@ -56,6 +59,9 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.height = msg.Height
 		}
 		return m, nil
+
+	case dirsMsg:
+		return m.handleDirsMsg(msg)
 
 	case progressTickMsg:
 		m.progress = m.prog.get()
@@ -113,6 +119,9 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case tea.KeyMsg:
 		key := msg.String()
+		if m.picking {
+			return m.updatePicker(key)
+		}
 		if m.help {
 			if key == "?" || key == "esc" {
 				m.help = false

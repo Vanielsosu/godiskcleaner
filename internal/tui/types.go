@@ -135,6 +135,11 @@ type Model struct {
 	selectedFiles  map[string]bool
 	selectedDirs   map[string]bool
 	spin           int
+	picking        bool
+	pickPath       string
+	pickEntries    []pickerEntry
+	pickCursor     int
+	pickErr        error
 }
 
 // New initializes a new Model instance.
