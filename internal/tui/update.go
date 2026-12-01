@@ -145,7 +145,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 
-		// Normal mode
+		// Normal mode: navigation, selection and deletion shortcuts.
 		if key == "q" || key == "ctrl+c" {
 			if m.cancel != nil {
 				m.cancel()

@@ -9,7 +9,7 @@ import (
 	"godiskcleaner/internal/analyzer"
 )
 
-// Rows returns the rows of the ACTIVE tab, rebuilt on every call.
+// Rows returns the rows of the active tab, rebuilt on every call.
 func (m *Model) Rows() []Row {
 	if m.tab == TabOverview {
 		return nil

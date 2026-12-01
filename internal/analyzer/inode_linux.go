@@ -14,7 +14,7 @@ type inodeKey struct {
 }
 
 // inodeKeyOf extracts the (dev, ino) identity from a file's stat info.
-// Returns ok=false when the info is not a syscall.Stat_t (e.g. non-Linux).
+// It returns ok=false when the stat info is not a syscall.Stat_t.
 func inodeKeyOf(info fs.FileInfo) (inodeKey, bool) {
 	st, ok := info.Sys().(*syscall.Stat_t)
 	if !ok {

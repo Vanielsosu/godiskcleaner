@@ -321,6 +321,7 @@ func fitLines(s string, w, h int) []string {
 	return out
 }
 
+// maxInt returns the larger of a and b.
 func maxInt(a, b int) int {
 	if a > b {
 		return a
@@ -328,7 +329,7 @@ func maxInt(a, b int) int {
 	return b
 }
 
-// helper counts for overview tab
+// countJunk returns the number of junk entries in the scan result.
 func (m *Model) countJunk() int {
 	if m.result == nil {
 		return 0
@@ -341,6 +342,8 @@ func (m *Model) countJunk() int {
 	}
 	return c
 }
+
+// junkBytes returns the total size of junk entries in bytes.
 func (m *Model) junkBytes() int64 {
 	if m.result == nil {
 		return 0
@@ -353,6 +356,8 @@ func (m *Model) junkBytes() int64 {
 	}
 	return b
 }
+
+// emptyCount returns the number of zero-sized entries.
 func (m *Model) emptyCount() int {
 	if m.result == nil {
 		return 0
@@ -365,6 +370,8 @@ func (m *Model) emptyCount() int {
 	}
 	return c
 }
+
+// cacheBytes returns the total size of aggregated cache directories in bytes.
 func (m *Model) cacheBytes() int64 {
 	if m.result == nil {
 		return 0
@@ -375,6 +382,8 @@ func (m *Model) cacheBytes() int64 {
 	}
 	return b
 }
+
+// wastedDuplicateBytes returns the total space wasted by duplicate groups.
 func (m *Model) wastedDuplicateBytes() int64 {
 	if m.result == nil {
 		return 0

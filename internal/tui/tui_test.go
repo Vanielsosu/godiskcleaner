@@ -8,7 +8,7 @@ import (
 	"godiskcleaner/internal/analyzer"
 )
 
-// fixture result
+// res is a shared scan result used by the rendering tests.
 var res = &analyzer.Result{
 	Root:        "/tmp/x",
 	Stats:       analyzer.ScanStats{Files: 5, Dirs: 3, Bytes: 20000, SkippedSymlinks: 1},
