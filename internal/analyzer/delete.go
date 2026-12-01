@@ -94,6 +94,10 @@ func delete(ctx context.Context, root string, req DeleteRequest) DeleteReport {
 			report.Failures = append(report.Failures, DeleteFailure{Path: p, Err: "not a directory"})
 			continue
 		}
+		if bad, found := findSymlink(p); found {
+			report.Failures = append(report.Failures, DeleteFailure{Path: p, Err: "refusing to delete directory: contains symlink or special file " + bad})
+			continue
+		}
 		deleteDir(p, &report)
 		// Count DirsDeleted only if the top directory is actually gone.
 		if _, err := os.Lstat(p); os.IsNotExist(err) {
@@ -125,6 +129,28 @@ func contain(rootAbs, p string) (string, bool) {
 		return "", false
 	}
 	return abs, true
+}
+
+// findSymlink returns the first symlink or special file inside root, if any.
+// Delete refuses such directories: removing only the regular files would leave
+// a half-destroyed tree behind, which is worse than refusing the operation.
+func findSymlink(root string) (string, bool) {
+	var found string
+	filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || found != "" {
+			return nil
+		}
+		if d.Type()&fs.ModeSymlink != 0 {
+			found = p
+			return fs.SkipAll
+		}
+		if !d.IsDir() && !d.Type().IsRegular() {
+			found = p
+			return fs.SkipAll
+		}
+		return nil
+	})
+	return found, found != ""
 }
 
 // deleteDir removes a directory tree bottom-up without following symlinks.

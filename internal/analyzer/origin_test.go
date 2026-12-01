@@ -47,6 +47,9 @@ func TestRiskForCacheDir(t *testing.T) {
 	}{
 		{"/home/u/.cache/mozilla/firefox/abc", RiskLow},
 		{"/home/u/.cache/pip", RiskLow},
+		{"/home/u/project/node_modules", RiskHigh},
+		{"/home/u/.dsh/profiles/desktop/node_modules", RiskHigh},
+		{"/home/u/project/.pnpm-store/v3", RiskHigh},
 		{"/home/u/projects/unknown/cache", RiskMedium},
 		{"/home/u/.local/share/Trash/files", RiskMedium},
 	}

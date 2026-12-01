@@ -231,24 +231,22 @@ func (m *Model) selectAll() {
 	}
 }
 
-// selectLowRisk selects every LOW-risk row on the current tab. Media-format
-// duplicates are never selected automatically, and keeper copies are left alone.
+// selectLowRisk selects every LOW-risk regular file on the current tab.
+// Cache directories are never selected automatically: they are removed
+// recursively and can break installed applications or project dependencies.
+// Media-format duplicates and keeper copies are skipped as well.
 func (m *Model) selectLowRisk() {
 	rows := m.Rows()
 	for _, r := range rows {
-		if !r.Selectable || r.Risk != analyzer.RiskLow {
+		if !r.Selectable || r.Risk != analyzer.RiskLow || r.Kind == RowCache {
 			continue
 		}
 		if r.Kind == RowDuplicate && (r.Keep || analyzer.IsMedia(r.Path)) {
 			continue
 		}
-		if r.Kind == RowCache {
-			m.selectedDirs[r.Path] = true
-		} else {
-			m.selectedFiles[r.Path] = true
-		}
+		m.selectedFiles[r.Path] = true
 	}
-	m.status = fmt.Sprintf("Selected %d low-risk item(s)", m.SelectedCount())
+	m.status = fmt.Sprintf("Selected %d low-risk file(s); cache dirs need manual selection", m.SelectedCount())
 }
 
 func (m *Model) clearSelection() {

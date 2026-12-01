@@ -82,3 +82,43 @@ func TestViewBorderedLayout(t *testing.T) {
 		t.Fatalf("hints panel is not at the bottom: %q", lines[len(lines)-1])
 	}
 }
+
+func TestSelectLowRiskSkipsCacheDirectories(t *testing.T) {
+	m := New("/home/u", analyzer.DefaultOptions("/home/u"))
+	m.result = layoutFixture()
+
+	m.tab = TabJunk
+	m.selectLowRisk()
+	if m.SelectedCount() != 2 {
+		t.Fatalf("selected = %d, want 2 junk files", m.SelectedCount())
+	}
+	if len(m.selectedDirs) != 0 {
+		t.Fatalf("cache dirs must not be selected through L: %v", m.selectedDirs)
+	}
+
+	m.clearSelection()
+	m.tab = TabCache
+	m.selectLowRisk()
+	if len(m.selectedDirs) != 0 || m.SelectedCount() != 0 {
+		t.Fatalf("cache tab: dirs=%v selected=%d, want nothing", m.selectedDirs, m.SelectedCount())
+	}
+}
+
+func TestDirectoryDeletionNeedsSecondConfirm(t *testing.T) {
+	m := New("/home/u", analyzer.DefaultOptions("/home/u"))
+	m.result = layoutFixture()
+	m.selectedDirs["/home/u/.cache/pip"] = true
+
+	_, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'d'}})
+	if !m.confirming {
+		t.Fatal("expected confirmation dialog")
+	}
+	_, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'y'}})
+	if !m.confirming || !m.dirDeleteArmed {
+		t.Fatal("first y must only arm recursive directory deletion")
+	}
+	_, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'y'}})
+	if m.confirming || !m.deleting {
+		t.Fatal("second y must start the deletion")
+	}
+}

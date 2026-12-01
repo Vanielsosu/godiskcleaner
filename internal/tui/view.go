@@ -244,18 +244,29 @@ func (m *Model) bodyView(w, h int) string {
 // hintLines returns the key hints shown in the bottom panel.
 func (m *Model) hintLines(w int) []string {
 	line1 := "q quit · ? help · tab/l → next · shift+tab/h ← prev · 1-5 tabs · r rescan"
-	line2 := "↑/↓ scroll · space select · a all · A none · L low-risk · x group · d delete"
+	line2 := "↑/↓ scroll · space select · a all · A none · L low-risk files · x group · d delete"
 	return []string{truncLine(line1, w), truncLine(line2, w)}
 }
 
 // confirmView renders the deletion confirmation body.
 func (m *Model) confirmView(w int) string {
-	return strings.Join([]string{
+	lines := []string{
 		lipgloss.NewStyle().Bold(true).Render("Delete selected items?"),
-		fmt.Sprintf("%d items · %s", m.SelectedCount(), formatBytes(m.selectedBytes())),
+		fmt.Sprintf("%d file(s) · %d cache dir(s) · %s", len(m.selectedFiles), len(m.selectedDirs), formatBytes(m.selectedBytes())),
 		"",
-		"y = confirm    n / esc = cancel",
-	}, "\n")
+	}
+	if len(m.selectedDirs) > 0 {
+		warn := lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("3"))
+		lines = append(lines, warn.Render(fmt.Sprintf("Warning: %d cache directories will be removed recursively.", len(m.selectedDirs))))
+		if m.dirDeleteArmed {
+			lines = append(lines, "Directory deletion is armed: press y again to confirm.")
+		} else {
+			lines = append(lines, "You will have to press y twice to confirm.")
+		}
+		lines = append(lines, "")
+	}
+	lines = append(lines, "y = confirm    n / esc = cancel")
+	return strings.Join(lines, "\n")
 }
 
 // statusLine renders the status text shown at the bottom of the main panel.

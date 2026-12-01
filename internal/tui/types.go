@@ -117,23 +117,24 @@ func (s *progressState) get() analyzer.Progress {
 
 // Model represents the application state for the Bubble Tea TUI.
 type Model struct {
-	root          string
-	opts          analyzer.Options
-	width, height int
-	tab           Tab
-	cursor        int
-	scanning      bool
-	deleting      bool
-	confirming    bool
-	help          bool
-	result        *analyzer.Result
-	status        string
-	progress      analyzer.Progress
-	prog          *progressState
-	cancel        context.CancelFunc
-	selectedFiles map[string]bool
-	selectedDirs  map[string]bool
-	spin          int
+	root           string
+	opts           analyzer.Options
+	width, height  int
+	tab            Tab
+	cursor         int
+	scanning       bool
+	deleting       bool
+	confirming     bool
+	dirDeleteArmed bool
+	help           bool
+	result         *analyzer.Result
+	status         string
+	progress       analyzer.Progress
+	prog           *progressState
+	cancel         context.CancelFunc
+	selectedFiles  map[string]bool
+	selectedDirs   map[string]bool
+	spin           int
 }
 
 // New initializes a new Model instance.

@@ -222,7 +222,16 @@ func RiskForEntry(path string, category Category) Risk {
 }
 
 // RiskForCacheDir estimates deletion risk for an aggregated cache directory.
+// Dependency trees get the highest risk: removing node_modules or a package
+// store breaks installed projects and plugins until they are reinstalled.
 func RiskForCacheDir(path string) Risk {
+	p := norm(path)
+	if hasSegment(p, "node_modules") || hasSegment(p, ".pnpm-store") {
+		return RiskHigh
+	}
+	if strings.Contains(p, "/.dsh/") {
+		return RiskHigh
+	}
 	switch AppFor(path) {
 	case "User files", "Application cache", "Chromium/Electron app", "System Trash":
 		return RiskMedium

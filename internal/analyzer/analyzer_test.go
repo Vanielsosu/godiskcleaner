@@ -164,3 +164,28 @@ func TestDefaultOptions(t *testing.T) {
 		t.Fatalf("JunkGlobs empty")
 	}
 }
+
+func TestDeleteRefusesDirWithSymlink(t *testing.T) {
+	root := t.TempDir()
+	dir := filepath.Join(root, "node_modules")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(dir, "real.js")
+	if err := os.WriteFile(file, []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(file, filepath.Join(dir, "link.js")); err != nil {
+		t.Fatal(err)
+	}
+	rep := Delete(context.Background(), root, DeleteRequest{Dirs: []string{dir}})
+	if rep.DirsDeleted != 0 {
+		t.Fatalf("DirsDeleted = %d, want 0", rep.DirsDeleted)
+	}
+	if len(rep.Failures) == 0 {
+		t.Fatal("expected a failure for a directory containing symlinks")
+	}
+	if _, err := os.Stat(file); err != nil {
+		t.Fatalf("regular file inside the refused directory was deleted: %v", err)
+	}
+}

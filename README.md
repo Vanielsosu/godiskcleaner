@@ -79,6 +79,12 @@ to be considered as a duplicate candidate (default 4096).
 
 - Symlinks ignored
 - Deletion only inside scanned root, requires confirmation
+- `L` selects low-risk **files only**; cache directories are never selected automatically
+- `node_modules` and `.pnpm-store` are treated as HIGH risk: deleting them breaks installed
+  projects and plugins until they are reinstalled
+- Deleting cache directories requires a second confirmation (`y` twice)
+- Directories containing symlinks or special files are refused by the deleter, so a
+  dependency tree cannot be left half-destroyed
 - Cache directories removed bottom‑up
 - Failed deletions reported in status
 

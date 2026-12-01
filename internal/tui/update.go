@@ -23,6 +23,7 @@ func (m *Model) startScan() tea.Cmd {
 	m.prog = &progressState{}
 	m.cursor = 0
 	m.clearSelection()
+	m.dirDeleteArmed = false
 
 	ctx, cancel := context.WithCancel(context.Background())
 	m.cancel = cancel
@@ -80,6 +81,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.cursor = 0
 		m.clearSelection()
+		m.dirDeleteArmed = false
 		return m, nil
 
 	case ScanErrMsg:
@@ -92,6 +94,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case DeleteDoneMsg:
 		m.deleting = false
+		m.dirDeleteArmed = false
 		m.applyDeletion(msg.Report)
 		m.status = fmt.Sprintf("Deleted %d files, %d dirs; freed %s; failures: %d", msg.Report.FilesDeleted, msg.Report.DirsDeleted, formatBytes(msg.Report.BytesFreed), len(msg.Report.Failures))
 		return m, nil
@@ -122,17 +125,23 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 
 		if m.confirming {
-			if key == "y" {
+			switch key {
+			case "y":
+				if len(m.selectedDirs) > 0 && !m.dirDeleteArmed {
+					m.dirDeleteArmed = true
+					m.status = fmt.Sprintf("Recursive directory deletion: press y again to delete %d dir(s)", len(m.selectedDirs))
+					return m, nil
+				}
 				m.confirming = false
+				m.dirDeleteArmed = false
 				m.deleting = true
 				m.status = "Deleting..."
 				return m, m.deleteCmd()
-			}
-			if key == "n" || key == "esc" {
+			case "n", "esc":
 				m.confirming = false
+				m.dirDeleteArmed = false
 				m.status = "Delete cancelled"
-			}
-			if key == "q" || key == "ctrl+c" {
+			case "q", "ctrl+c":
 				return m, tea.Quit
 			}
 			return m, nil
@@ -202,7 +211,12 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "d", "delete":
 			if m.SelectedCount() > 0 {
 				m.confirming = true
-				m.status = "Confirm deletion"
+				m.dirDeleteArmed = false
+				if len(m.selectedDirs) > 0 {
+					m.status = fmt.Sprintf("Confirm deletion: %d file(s) + %d cache dir(s)", len(m.selectedFiles), len(m.selectedDirs))
+				} else {
+					m.status = "Confirm deletion"
+				}
 			} else {
 				m.status = "Nothing selected"
 			}
