@@ -1,0 +1,4 @@
+godiskcleaner
+.gocache/
+cover.out
+*.test
